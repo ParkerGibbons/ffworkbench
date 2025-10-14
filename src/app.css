@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+
+/* Flexoki-inspired tokens (dark default) */
+:root {
+  /* Flexoki Dark (ink) core */
+  --bg-primary: #0b0e14; /* black 950 */
+  --bg-secondary: #11151c; /* black 900 */
+  --bg-tertiary: #1b222c; /* black 850 */
+  --text-primary: #e6e4d9; /* paper 100 */
+  --text-secondary: #b3b0a3; /* paper 300 */
+  --text-muted: #8a877a; /* paper 500 */
+  --border-color: #2a313c; /* gray edges */
+  --border-light: #202631;
+
+  /* Accents (neon but pro) */
+  --accent-primary: #5ccfe6; /* cyan 400 */
+  --accent-hover: #41b3cf; /* cyan 500 */
+  --success: #7fd962; /* green */
+  --warning: #f2c85b; /* amber */
+  --danger: #ef6b73; /* red */
+
+  /* Stream colors */
+  --video: #4ea3ff; /* video blue */
+  --audio: #79d36b; /* audio green */
+
+  --shadow: rgba(0, 0, 0, 0.35);
+  --shadow-lg: rgba(0, 0, 0, 0.5);
+
+  /* Canvas variables */
+  --canvas-bg: #0b0e14;
+  --canvas-dot: rgba(255, 255, 255, 0.08);
+  --canvas-gap: 24px;
+}
+
+/* Light (paper) variant */
+:root[data-theme='light'] {
+  --bg-primary: #fffaf3; /* paper 50 */
+  --bg-secondary: #faf4e8;
+  --bg-tertiary: #efe9dc;
+  --text-primary: #262626;
+  --text-secondary: #4c4c4c;
+  --text-muted: #6c6c6c;
+  --border-color: #ded7c7;
+  --border-light: #e9e2d3;
+  --accent-primary: #2d6cdf; /* blue */
+  --accent-hover: #1e4db0;
+  --success: #2e8b57;
+  --warning: #b8860b;
+  --danger: #b22222;
+  --shadow: rgba(0, 0, 0, 0.1);
+  --shadow-lg: rgba(0, 0, 0, 0.15);
+  --canvas-bg: #faf4e8;
+  --canvas-dot: rgba(0, 0, 0, 0.12);
+  --video: #1f62cc;
+  --audio: #2f8f2f;
+}

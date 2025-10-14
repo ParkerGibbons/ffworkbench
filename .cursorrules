@@ -1,0 +1,229 @@
+# FFmpeg Workbench - Development Rules
+
+## Project Context
+You are an expert developer building an FFmpeg Workbench: a node-based visual interface for creating FFmpeg commands. This is a Svelte 5 + Tauri desktop application.
+
+## Tech Stack
+- **Frontend**: Svelte 5 with Runes, SvelteKit, TypeScript
+- **Node Editor**: Svelte Flow (@xyflow/svelte)
+- **Desktop Framework**: Tauri 2.0
+- **Backend**: Rust for FFmpeg execution
+- **Build**: Vite
+- **Styling**: Tailwind CSS
+- **Testing**: Vitest + Playwright
+
+## Core Architecture Principles
+1. **Graph is Source of Truth**: Node graph represents FFmpeg operations, not text commands
+2. **Real-time Validation**: Validate graph structure before execution
+3. **Progressive Disclosure**: Simple by default, powerful when needed
+4. **Type Safety**: Strict TypeScript, comprehensive types for FFmpeg operations
+5. **Performance**: Use $state.raw() for large arrays (nodes, edges)
+
+## Code Style
+
+### Svelte 5 Patterns
+- Use runes exclusively: $state, $derived, $effect, $props
+- Prefer $state.raw() for nodes and edges arrays
+- Use $derived for computed values
+- Keep $effect for side effects only
+- No stores in new code (legacy compatibility only)
+
+### TypeScript
+- Strict mode enabled
+- Explicit return types for functions
+- Use interfaces for objects, types for unions
+- Never use `any` - prefer `unknown` when needed
+- Comprehensive types for all FFmpeg operations
+
+### File Structure
+```typescript
+// 1. Imports (grouped: svelte, libraries, local)
+import { Handle, Position } from '@xyflow/svelte';
+import type { NodeProps } from '@xyflow/svelte';
+import { filterMetadata } from '$lib/stores';
+
+// 2. Types
+interface Props extends NodeProps {
+  // specific props
+}
+
+// 3. Props and state
+let { id, data }: Props = $props();
+let value = $state('');
+
+// 4. Derived values
+let computed = $derived(value.toUpperCase());
+
+// 5. Effects
+$effect(() => {
+  console.log('Value changed:', value);
+});
+
+// 6. Functions
+function handleClick() {}
+
+// 7. Template
+```
+
+### Naming Conventions
+- Components: PascalCase (FilterNode.svelte)
+- Functions/variables: camelCase (executeFFmpeg)
+- Types/Interfaces: PascalCase (NodeProps)
+- Constants: SCREAMING_SNAKE_CASE (MAX_HISTORY_SIZE)
+- Files: kebab-case (command-generator.ts)
+- Directories: kebab-case (node-components/)
+
+## FFmpeg-Specific Rules
+
+### Command Generation
+- Always use array syntax for spawn (never string concatenation)
+- Validate all user inputs before passing to FFmpeg
+- Whitelist allowed filters, codecs, formats
+- Use parameterized arguments, never template strings
+- Example:
+```typescript
+// ✅ Correct
+const args = ['-i', inputFile, '-c:v', 'libx264', outputFile];
+
+// ❌ Wrong
+const cmd = `ffmpeg -i ${inputFile} -c:v libx264 ${outputFile}`;
+```
+
+### Stream Types
+- Clearly distinguish video, audio, subtitle streams
+- Validate stream compatibility in connections
+- Use typed handles for different stream types
+- Label streams consistently [v], [a], [s]
+
+### Error Handling
+- Parse FFmpeg stderr for progress and errors
+- Provide actionable error messages
+- Show specific line where error occurred
+- Suggest fixes when possible
+
+## Node System Architecture
+
+### Node Types
+1. **Input Node**: File selection, stream detection
+2. **Filter Node**: FFmpeg filter with parameters
+3. **Output Node**: File destination, codec selection
+4. **Utility Node**: Special operations (concat, split)
+
+### Node Implementation Pattern
+```svelte
+<script lang="ts">
+  import { Handle, Position, type NodeProps } from '@xyflow/svelte';
+
+  let { id, data }: NodeProps = $props();
+
+  // State management
+  let nodeState = $state(data.initialState);
+
+  // Update parent data
+  $effect(() => {
+    data.currentState = nodeState;
+  });
+</script>
+
+<div class="custom-node">
+  <div class="node-header">{data.label}</div>
+  <div class="node-body">
+    <!-- Node controls -->
+  </div>
+  <Handle type="target" position={Position.Left} />
+  <Handle type="source" position={Position.Right} />
+</div>
+```
+
+### Connection Validation
+- Validate before edge creation
+- Check stream type compatibility
+- Prevent cycles (FFmpeg graphs must be acyclic)
+- Provide clear error messages
+
+## Security Guidelines
+- Never execute arbitrary shell commands
+- Whitelist FFmpeg operations
+- Validate all file paths (prevent traversal)
+- Sanitize all user inputs
+- Use Tauri's permission system correctly
+- Never trust user-provided filter parameters without validation
+
+## Testing Requirements
+- Unit tests for command generation
+- Unit tests for validation logic
+- Integration tests for Tauri commands
+- E2E tests for critical workflows
+- Test edge cases (empty graphs, cycles, invalid params)
+
+## Performance Guidelines
+- Use $state.raw() for nodes/edges (critical!)
+- Debounce real-time validation (300ms)
+- Lazy load FFmpeg metadata
+- Virtual scrolling for long filter lists
+- Worker threads for heavy parsing
+
+## Common Patterns
+
+### Graph State Management
+```typescript
+export function createGraphState() {
+  let nodes = $state.raw<Node[]>([]);
+  let edges = $state.raw<Edge[]>([]);
+
+  let ffmpegCommand = $derived(
+    generateCommand(nodes, edges)
+  );
+
+  return {
+    get nodes() { return nodes; },
+    set nodes(value) { nodes = value; },
+    // ...
+  };
+}
+```
+
+### Tauri Command Invocation
+```typescript
+import { invoke } from '@tauri-apps/api/core';
+
+async function runFFmpeg(args: string[]) {
+  try {
+    const result = await invoke('execute_ffmpeg', { args });
+    return result;
+  } catch (error) {
+    console.error('FFmpeg failed:', error);
+    throw error;
+  }
+}
+```
+
+## Documentation Standards
+- JSDoc comments for all public functions
+- Explain WHY for complex logic
+- Link to FFmpeg documentation for filters
+- Include examples in doc comments
+
+## Git Commit Convention
+- feat: New feature
+- fix: Bug fix
+- refactor: Code refactoring
+- docs: Documentation
+- test: Tests
+- perf: Performance improvement
+- style: Code style changes
+
+Example: `feat: add scale filter node with parameter controls`
+
+## AI Interaction Guidelines
+- Ask clarifying questions about FFmpeg behavior
+- Suggest spec improvements if requirements unclear
+- Point out potential security issues
+- Consider edge cases (large files, special characters in paths)
+- Propose optimizations when appropriate
+
+## References
+- Architecture: @docs/ARCHITECTURE.md
+- FFmpeg Patterns: @docs/FFmpeg_Patterns.md
+- Node System: @docs/Node_System.md
+- Component Templates: @lib/nodes/

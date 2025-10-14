@@ -1,0 +1,14 @@
+{
+  "nodes": [
+    { "id": "input1", "type": "input", "position": { "x": 80, "y": 120 }, "data": { "file": "", "useVideoStream": true, "useAudioStream": true, "label": "Input" } },
+    { "id": "filter1", "type": "filter", "position": { "x": 360, "y": 120 }, "data": { "filterName": "grayscale", "params": { "s": 0 }, "label": "Grayscale" } },
+    { "id": "output1", "type": "output", "position": { "x": 640, "y": 120 }, "data": { "file": "", "videoCodec": "libx264", "audioCodec": "aac", "preset": "fast", "crf": 23, "label": "Output" } }
+  ],
+  "edges": [
+    { "id": "e1", "source": "input1", "target": "filter1", "sourceHandle": "video", "targetHandle": "in-0", "type": "default" },
+    { "id": "e2", "source": "filter1", "target": "output1", "sourceHandle": "out-0", "targetHandle": "video", "type": "default" },
+    { "id": "e3", "source": "input1", "target": "output1", "sourceHandle": "audio", "targetHandle": "audio", "type": "default" }
+  ]
+}
+
+
